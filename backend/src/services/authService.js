@@ -1,6 +1,7 @@
 const bcrypt = require('bcrypt');
 const jwt = require('jsonwebtoken');
 const prisma = require('../prisma/prisma');
+const categoryService = require('./categoryService');
 
 const JWT_SECRET = process.env.JWT_SECRET || 'fintrack_secret';
 
@@ -14,6 +15,9 @@ const register = async (name, email, password) => {
             password: hashedPassword
         }
     });
+
+    // Seed default categories and subcategories
+    await categoryService.seedDefaultCategories(user.id);
 
     return user;
 };

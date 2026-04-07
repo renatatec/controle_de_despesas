@@ -11,4 +11,8 @@ router.get('/', categoryController.listCategories);
 router.put('/:id', categoryController.updateCategory);
 router.delete('/:id', categoryController.deleteCategory);
 
+// Subcategories
+router.post('/:categoryId/subcategories', categoryController.createSubcategory);
+router.delete('/subcategories/:id', categoryController.deleteSubcategory);
+
 module.exports = router;

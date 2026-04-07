@@ -6,6 +6,8 @@ const authRoutes = require('./routes/authRoutes');
 const categoryRoutes = require('./routes/categoryRoutes');
 const transactionRoutes = require('./routes/transactionRoutes');
 const dashboardRoutes = require('./routes/dashboardRoutes');
+const budgetRoutes = require('./routes/budgetRoutes');
+const recurrenceRoutes = require('./routes/recurrenceRoutes');
 
 const app = express();
 
@@ -17,6 +19,8 @@ app.use('/auth', authRoutes);
 app.use('/categories', categoryRoutes);
 app.use('/transactions', transactionRoutes);
 app.use('/dashboard', dashboardRoutes);
+app.use('/budgets', budgetRoutes);
+app.use('/recurrences', recurrenceRoutes);
 app.get('/health', (req, res) => {
     res.json({ status: 'OK', message: 'FinTrack API is running' });
 });

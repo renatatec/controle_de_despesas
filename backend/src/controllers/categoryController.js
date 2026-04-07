@@ -6,6 +6,10 @@ const categorySchema = z.object({
     type: z.enum(['RECEITA', 'DESPESA']),
 });
 
+const subcategorySchema = z.object({
+    name: z.string().min(1),
+});
+
 const createCategory = async (req, res) => {
     try {
         const { name, type } = categorySchema.parse(req.body);
@@ -46,4 +50,33 @@ const deleteCategory = async (req, res) => {
     }
 };
 
-module.exports = { createCategory, listCategories, updateCategory, deleteCategory };
+// Subcategories
+const createSubcategory = async (req, res) => {
+    try {
+        const { categoryId } = req.params;
+        const { name } = subcategorySchema.parse(req.body);
+        const subcategory = await categoryService.createSubcategory(req.userId, categoryId, name);
+        res.status(201).json(subcategory);
+    } catch (error) {
+        res.status(400).json({ error: error.message });
+    }
+};
+
+const deleteSubcategory = async (req, res) => {
+    try {
+        const { id } = req.params;
+        await categoryService.deleteSubcategory(req.userId, id);
+        res.status(204).send();
+    } catch (error) {
+        res.status(400).json({ error: error.message });
+    }
+};
+
+module.exports = {
+    createCategory,
+    listCategories,
+    updateCategory,
+    deleteCategory,
+    createSubcategory,
+    deleteSubcategory
+};

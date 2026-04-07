@@ -1,9 +1,16 @@
 const prisma = require('../prisma/prisma');
 
 const getDashboardData = async (userId) => {
+    const now = new Date();
+    const month = now.getMonth() + 1;
+    const year = now.getFullYear();
+
     const transactions = await prisma.transaction.findMany({
         where: { user_id: userId },
-        include: { category: true }
+        include: {
+            category: true,
+            subcategory: true
+        }
     });
 
     const totalReceitas = transactions
@@ -30,11 +37,36 @@ const getDashboardData = async (userId) => {
         total: categoryAggregate[name]
     }));
 
+    // Budget check (current month)
+    const budgets = await prisma.budget.findMany({
+        where: { user_id: userId, month, year },
+        include: { category: true }
+    });
+
+    const metas = budgets.map(b => {
+        const spent = transactions
+            .filter(t =>
+                t.category_id === b.category_id &&
+                t.type === 'DESPESA' &&
+                new Date(t.date).getMonth() + 1 === month &&
+                new Date(t.date).getFullYear() === year
+            )
+            .reduce((acc, t) => acc + t.amount, 0);
+
+        return {
+            category: b.category.name,
+            limit: b.amount,
+            spent,
+            percent: (spent / b.amount) * 100
+        };
+    });
+
     return {
         totalReceitas,
         totalDespesas,
         saldo,
-        gastosPorCategoria
+        gastosPorCategoria,
+        metas
     };
 };
 

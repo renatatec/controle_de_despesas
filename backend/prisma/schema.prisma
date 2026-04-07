@@ -23,6 +23,8 @@ model User {
   created_at   DateTime      @default(now())
   categories   Category[]
   transactions Transaction[]
+  budgets      Budget[]
+  recurrences  Recurrence[]
 
   @@map("users")
 }
@@ -34,22 +36,74 @@ model Category {
   user_id      String
   user         User            @relation(fields: [user_id], references: [id])
   transactions Transaction[]
+  subcategories Subcategory[]
+  budgets      Budget[]
+  recurrences  Recurrence[]
 
   @@map("categories")
 }
 
-model Transaction {
-  id          String          @id @default(uuid())
-  description String
-  amount      Float
-  type        TransactionType
-  date        DateTime
-  category_id String
-  user_id     String
-  created_at  DateTime        @default(now())
+model Subcategory {
+  id           String        @id @default(uuid())
+  name         String
+  category_id  String
+  category     Category      @relation(fields: [category_id], references: [id])
+  transactions Transaction[]
+  recurrences  Recurrence[]
 
-  category Category @relation(fields: [category_id], references: [id])
-  user     User     @relation(fields: [user_id], references: [id])
+  @@map("subcategories")
+}
+
+model Transaction {
+  id             String          @id @default(uuid())
+  description    String
+  amount         Float
+  type           TransactionType
+  date           DateTime
+  category_id    String
+  subcategory_id String?
+  user_id        String
+  recurrence_id  String?
+  created_at     DateTime        @default(now())
+
+  category    Category    @relation(fields: [category_id], references: [id])
+  subcategory Subcategory? @relation(fields: [subcategory_id], references: [id])
+  user        User        @relation(fields: [user_id], references: [id])
+  recurrence  Recurrence? @relation(fields: [recurrence_id], references: [id])
 
   @@map("transactions")
+}
+
+model Recurrence {
+  id             String          @id @default(uuid())
+  description    String
+  amount         Float
+  type           TransactionType
+  category_id    String
+  subcategory_id String?
+  user_id        String
+  frequency      String          @default("MONTHLY")
+  is_active      Boolean         @default(true)
+  created_at     DateTime        @default(now())
+  last_generated DateTime?
+
+  category    Category     @relation(fields: [category_id], references: [id])
+  subcategory Subcategory? @relation(fields: [subcategory_id], references: [id])
+  user        User         @relation(fields: [user_id], references: [id])
+  transactions Transaction[]
+
+  @@map("recurrences")
+}
+
+model Budget {
+  id          String   @id @default(uuid())
+  amount      Float
+  month       Int
+  year        Int
+  category_id String
+  user_id     String
+  category    Category @relation(fields: [category_id], references: [id])
+  user        User     @relation(fields: [user_id], references: [id])
+
+  @@map("budgets")
 }
