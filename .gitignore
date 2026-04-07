@@ -1,0 +1,19 @@
+# Dependencies
+node_modules/
+.DS_Store
+
+# Databases & Environment
+backend/.env
+backend/prisma/dev.db
+backend/dev.db
+*.db
+*.db-journal
+
+# Build
+frontend/dist/
+backend/dist/
+.npm/
+
+# IDE
+.vscode/
+.idea/
